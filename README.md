@@ -1,53 +1,60 @@
 # hex-inventory-mcp
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/Trysac/u1323-hex-inventory-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/Trysac/u1323-hex-inventory-mcp/actions/workflows/ci.yml)
 
-Inventory with DDD exposed as a read-only MCP server in Java (official SDK); the MCP adapter calls application queries only
+Inventory with DDD exposed as a **read-only MCP server** in Java, built with the official MCP Java
+SDK. MCP servers often expose raw tables; this one exposes only the application's read queries,
+so the contract stays narrow and checked.
 
-## Problem
+## Public API
 
-Describe in two or three sentences the concrete problem this utility solves, who hits it, and what
-they do today without it. Replace this paragraph when the first real feature lands.
+MCP tools (exactly three, all read-only):
 
-## Install
+| Tool | Maps to | Description |
+|---|---|---|
+| `get_stock` | `StockQuery#getStock` | Stock, reserved and available units of one SKU |
+| `list_low_stock` | `StockQuery#listLowStock` | Every SKU whose stock is under a threshold (default `10`) |
+| `get_reservations` | `ReservationQuery#getReservations` | Active reservations of one SKU |
 
-Maven coordinates `io.github.trysac:hex-inventory-mcp`. Until it is published to Maven Central, build
-it from a release tag with `mvn install`, then declare:
+Query ports (Java): `io.github.trysac.hex_inventory_mcp.application.port.in.StockQuery` and
+`io.github.trysac.hex_inventory_mcp.application.port.in.ReservationQuery`.
 
-```xml
-<dependency>
-  <groupId>io.github.trysac</groupId>
-  <artifactId>hex-inventory-mcp</artifactId>
-  <version>0.1.0</version>
-</dependency>
-```
-
-Requires Java 21 or newer. No dependencies outside the standard library.
+An unknown tool or any write intent returns a JSON-RPC error with code `-32602`; a tool call with
+a missing or invalid `sku` returns `-32602`.
 
 ## Usage
 
 ```java
-import io.github.trysac.hex_inventory_mcp.Text;
+InMemoryInventoryRepository repository = InventoryBootstrap.seedRepository();
+StockQuery stock = new StockQueryService(repository);
+ReservationQuery reservations = new ReservationQueryService(repository);
 
-// normalize trims surrounding whitespace and lower-cases the text.
-String name = Text.normalize("  Hello World "); // "hello world"
-
-// Blank input is rejected explicitly instead of returning an empty string.
-Text.normalize("   "); // throws BlankInputException ("input is blank")
+try (McpSyncServer server = McpInventoryServerFactory.create(
+        new StdioServerTransportProvider(), stock, reservations)) {
+    CountDownLatch shutdown = new CountDownLatch(1);
+    shutdown.await(); // serves MCP over stdio until the process is stopped
+}
 ```
 
-## Documentation
-
-- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/decisions/)
-- [Testing](docs/TESTING.md) and [security](docs/SECURITY.md)
-- [Project record](docs/PROJECT.md) and [stack](docs/STACK.md)
-- [Changelog](CHANGELOG.md) and [contributing guide](CONTRIBUTING.md)
+To run the demo server over stdio: `mvn -q compile exec:java -Dexec.mainClass=io.github.trysac.hex_inventory_mcp.bootstrap.InventoryMcpServer`
 
 ## How to verify
 
-Run `make ci` from the repository root. It runs the same gate as the factory and CI, and it must pass before a pull request.
+```bash
+mvn spotless:check   # google-java-format
+mvn test             # JUnit 5 + jqwik tests, JaCoCo coverage (>= 80%)
+java scripts/Check.java  # every gate: format, lint, tests, coverage, docs, secret scan
+```
+
+The recorded stdio session in `src/test/resources/fixtures/` is replayed against the real SDK
+server in `McpStdioReplayTest`, so the MCP contract is checked on every test run, offline.
+
+## Design
+
+Hexagonal architecture in one Maven module; see `docs/ARCHITECTURE.md` for the layers and the
+recorded decisions, and `docs/dominio.md` for the ubiquitous language, the aggregate invariants
+and the context map. Layer rules are enforced by ArchUnit in `make ci`.
 
 ## License
 
-[MIT](LICENSE) (c) 2026 Miguel Gomez
+MIT — see `LICENSE`.
