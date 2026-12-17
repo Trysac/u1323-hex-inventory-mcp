@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1,
+    "result": {
+      "serverInfo": {"name": "hex-inventory-mcp", "version": "0.1.0"}
+    }
+  },
+  {
+    "id": 2,
+    "result": {
+      "tools": [
+        {
+          "name": "get_stock",
+          "description": "Returns the stock, reserved and available units for one SKU.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {"sku": {"type": "string"}},
+            "required": ["sku"]
+          }
+        },
+        {
+          "name": "list_low_stock",
+          "description": "Returns every SKU whose current stock is under the given threshold (default 10).",
+          "inputSchema": {
+            "type": "object",
+            "properties": {"threshold": {"type": "integer"}}
+          }
+        },
+        {
+          "name": "get_reservations",
+          "description": "Returns the active reservations of one SKU.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {"sku": {"type": "string"}},
+            "required": ["sku"]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "result": {
+      "content": [
+        {"text": "{\"sku\":\"SKU-1\",\"stock\":25,\"reserved\":5,\"available\":20}"}
+      ],
+      "isError": false
+    }
+  },
+  {
+    "id": 4,
+    "result": {
+      "content": [
+        {
+          "text": "[{\"sku\":\"SKU-2\",\"stock\":8,\"reserved\":0,\"available\":8},{\"sku\":\"SKU-3\",\"stock\":3,\"reserved\":3,\"available\":0}]"
+        }
+      ],
+      "isError": false
+    }
+  },
+  {
+    "id": 5,
+    "result": {
+      "content": [
+        {"text": "[{\"id\":\"RES-2\",\"sku\":\"SKU-3\",\"quantity\":3}]"}
+      ],
+      "isError": false
+    }
+  },
+  {"id": 6, "error": {"code": -32602}},
+  {"id": 7, "error": {"code": -32602}}
+]
