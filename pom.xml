@@ -44,6 +44,12 @@
 
   <dependencyManagement>
     <dependencies>
+      <!-- Patched Reactor; the version the MCP SDK pulls has known advisories. -->
+      <dependency>
+        <groupId>io.projectreactor</groupId>
+        <artifactId>reactor-core</artifactId>
+        <version>3.8.10</version>
+      </dependency>
       <dependency>
         <groupId>tools.jackson</groupId>
         <artifactId>jackson-bom</artifactId>

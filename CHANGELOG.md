@@ -7,6 +7,10 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Security
+
+- Reactor 3.8.10 in place of the 3.7 that the MCP SDK pulls (GHSA-5jp2-w3vg-5w3x, GHSA-p9xf-3946-vr35).
+
 ### Added
 
 - Added: hexagonal inventory domain with read-only MCP server exposing the `get_stock`, `list_low_stock` and `get_reservations` tools over the `StockQuery` and `ReservationQuery` ports.
